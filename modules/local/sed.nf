@@ -9,16 +9,16 @@ process SED {
 
     input:
     path (fasta_ls)
-    
+
     output:
     path("*.sed.fasta"), emit: seded
     path "versions.yml", emit: versions
 
     script:
     """
-    for fasta in ${fasta_ls.join(' ')}; do
+    for fasta in ${"'" + fasta_ls.join("' '") + "'"}; do
         file_base_name="\$(basename "\$fasta")"
-        sed -r 's/\s+//g'  \${fasta} | sed -r 's/_R_//g' > \${file_base_name}.sed.fasta  ${task.ext.args}
+        sed -r 's/\s+//g'  "\${fasta}" | sed -r 's/_R_//g' > "\${file_base_name}.sed.fasta"  ${task.ext.args}
     done
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

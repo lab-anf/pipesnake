@@ -6,11 +6,11 @@ process RAXML {
         'https://depot.galaxyproject.org/singularity/raxml:8.2.9--hec16e2b_5' :
         'quay.io/biocontainers/raxml:8.2.9--h516909a_3' }"
 
-      
+
 
     input:
     path(fasta_ls)
-    
+
     output:
     path("RAxML_info.*"), emit: tree_info
     path("RAxML_bootstrap.*"), emit: tree_bootstrap
@@ -21,16 +21,16 @@ process RAXML {
 
     script:
     //locus = fasta.getBaseName().split('.')[0]
-    
 
-    def raxml_runs = task.ext.raxml_runs ?: 100  
+
+    def raxml_runs = task.ext.raxml_runs ?: 100
 
     """
-     for fasta in ${fasta_ls.join(' ')}; do
-        file_lines=\$(cat \$fasta | wc -l)
+     for fasta in ${"'" + fasta_ls.join("' '") + "'"}; do
+        file_lines=\$(cat "\$fasta" | wc -l)
         if [ \$file_lines -gt 0 ]
         then
-            sp_cnt=\$(cat \$fasta | grep \\> | wc -l)
+            sp_cnt=\$(cat "\$fasta" | grep \\> | wc -l)
             if [ \$sp_cnt -lt 4 ]
             then
                 echo "\$fasta" >> fasta_few_specieis.txt
@@ -38,13 +38,13 @@ process RAXML {
                 locus="\$(basename -- "\$fasta" | sed 's/\\(.*\\)\\..*/\\1/')"
                 rand1=\$[ ( \$RANDOM % 1000 )  + 1 ]
                 rand2=\$[ ( \$RANDOM % 1000 )  + 1 ]
-                
-                raxmlHPC -x \$rand1 -# $raxml_runs -T ${task.cpus} -p \$rand2  ${task.ext.args} \${locus} -s \${fasta}
-                
+
+                raxmlHPC -x \$rand1 -# $raxml_runs -T ${task.cpus} -p \$rand2  ${task.ext.args} \${locus} -s "\${fasta}"
+
             fi
         else
             echo "\$fasta" >> empty_fastq.txt
-        fi       
+        fi
     done
 
     cat <<-END_VERSIONS > versions.yml
