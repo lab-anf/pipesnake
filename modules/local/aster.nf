@@ -8,16 +8,17 @@ process ASTER {
 
     input:
     path all_trees
-    
+
     output:
     path("aster_tree_final.txt"), emit: final_tree
     path "versions.yml", emit: versions
 
     script:
     //locus = fasta.getBaseName().split('.')[0]
-    
+
     """
     astral-hybrid \
+    -t ${task.cpus} \
     -i ${all_trees} \
     -o aster_tree_final.txt
 
